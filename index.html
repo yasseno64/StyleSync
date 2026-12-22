@@ -94,16 +94,14 @@
                     <option value="Summer">صيفي</option>
                     <option value="Winter">شتوي</option>
                 </select>
+                <p class="text-[11px] font-bold opacity-40 mt-2">التيشيرتات والقطع العلوية متاحة للصيف والشتاء.</p>
                 <label for="outfit-occasion" class="block text-xs font-black opacity-50 mt-4 mb-2">المناسبة</label>
                 <select id="outfit-occasion" class="w-full p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 font-bold">
                     <option value="Any">أي مناسبة</option><option value="Daily">يومي</option><option value="Work">شغل</option><option value="Formal">رسمي</option><option value="Sport">رياضة</option>
                 </select>
                 <div id="winter-layers" class="hidden mt-4 grid grid-cols-2 gap-3">
                     <label class="flex items-center gap-2 p-3 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm font-bold">
-                        <input id="include-base-layer" type="checkbox" class="w-5 h-5 accent-blue-600"> طبقة داخلية
-                    </label>
-                    <label class="flex items-center gap-2 p-3 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm font-bold">
-                        <input id="include-outerwear" type="checkbox" class="w-5 h-5 accent-blue-600"> جاكيت
+                        <input id="include-outerwear" type="checkbox" class="w-5 h-5 accent-blue-600"> جاكيت فوق التيشيرت
                     </label>
                 </div>
             </div>
@@ -155,8 +153,7 @@
             <div id="modal-ui">
                 <h3 class="text-2xl font-black mb-8 italic">إضافة ملابس</h3>
                 <div class="grid gap-4">
-                    <button onclick="triggerFile('Tops')" class="w-full py-5 bg-gray-50 dark:bg-slate-800 rounded-3xl font-extrabold text-lg">👕 قطعة علوية</button>
-                    <button onclick="triggerFile('BaseLayer')" class="w-full py-5 bg-gray-50 dark:bg-slate-800 rounded-3xl font-extrabold text-lg">👕 طبقة داخلية</button>
+                    <button onclick="triggerFile('Tops')" class="w-full py-5 bg-gray-50 dark:bg-slate-800 rounded-3xl font-extrabold text-lg">👕 تيشيرت / قطعة علوية</button>
                     <button onclick="triggerFile('Outerwear')" class="w-full py-5 bg-gray-50 dark:bg-slate-800 rounded-3xl font-extrabold text-lg">🧥 جاكيت / طبقة خارجية</button>
                     <button onclick="triggerFile('Bottoms')" class="w-full py-5 bg-gray-50 dark:bg-slate-800 rounded-3xl font-extrabold text-lg">👖 قطعة سفلية</button>
                     <button onclick="triggerFile('Shoes')" class="w-full py-5 bg-gray-50 dark:bg-slate-800 rounded-3xl font-extrabold text-lg">👟 حذاء</button>
@@ -191,7 +188,6 @@
             <label for="edit-item-category" class="block text-xs font-black opacity-50 mb-2">نوع القطعة</label>
             <select id="edit-item-category" class="w-full p-4 mb-5 rounded-2xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 font-bold">
                 <option value="Tops">قطعة علوية</option>
-                <option value="BaseLayer">طبقة داخلية</option>
                 <option value="Outerwear">جاكيت / طبقة خارجية</option>
                 <option value="Bottoms">قطعة سفلية</option>
                 <option value="Shoes">حذاء</option>
@@ -263,7 +259,9 @@
                     if (!Array.isArray(state.history)) state.history = [];
                     if (!Array.isArray(state.favorites)) state.favorites = [];
                     state.closet.forEach(item => {
+                        if (item.cat === 'BaseLayer') item.cat = 'Tops';
                         if (!item.season) item.season = 'All';
+                        if (['Tops', 'BaseLayer'].includes(item.cat)) item.season = 'All';
                         if (!item.color) item.color = 'Unknown';
                         if (!item.occasion) item.occasion = 'Any';
                     });
@@ -276,7 +274,7 @@
         // --- نظام الرفع المتعدد المستقر ---
         function triggerFile(cat) {
             activeCat = cat;
-            activeSeason = document.getElementById('item-season').value;
+            activeSeason = ['Tops', 'BaseLayer'].includes(cat) ? 'All' : document.getElementById('item-season').value;
             activeColor = document.getElementById('item-color').value;
             activeOccasion = document.getElementById('item-occasion').value;
             document.getElementById('fileInput').click();
@@ -337,32 +335,19 @@
             const season = document.getElementById('outfit-season').value;
             const occasion = document.getElementById('outfit-occasion').value;
             const get = (c) => state.closet.filter(i => i.clean && i.cat === c && (!i.season || i.season === 'All' || i.season === season) && (occasion === 'Any' || !i.occasion || i.occasion === 'Any' || i.occasion === occasion));
-            const includeBaseLayer = season === 'Winter' && document.getElementById('include-base-layer').checked;
-            const t = includeBaseLayer
-                ? [...new Map([...get('Tops'), ...state.closet.filter(i => i.clean && i.cat === 'Tops' && (occasion === 'Any' || !i.occasion || i.occasion === 'Any' || i.occasion === occasion)), ...get('BaseLayer')].map(item => [item.id, item])).values()]
-                : get('Tops');
+            const matchesOccasion = i => occasion === 'Any' || !i.occasion || i.occasion === 'Any' || i.occasion === occasion;
+            const t = state.closet.filter(i => i.clean && ['Tops', 'BaseLayer'].includes(i.cat) && matchesOccasion(i));
             const b = get('Bottoms'), s = get('Shoes');
             if(!t.length || !b.length || !s.length) return alert("مفيش قطع نظيفة كفاية للموسم والمناسبة دول. أضف القطع المطلوبة أو غيّر الفلاتر.");
-            const optionalLayers = [
-                { key: 'BaseLayer', enabled: includeBaseLayer, label: 'طبقة داخلية' },
-                { key: 'Outerwear', enabled: season === 'Winter' && document.getElementById('include-outerwear').checked, label: 'جاكيت / طبقة خارجية' }
-            ];
-            const layerOptions = {};
-            for (const layer of optionalLayers) {
-                if (!layer.enabled) continue;
-                layerOptions[layer.key] = layer.key === 'BaseLayer' && includeBaseLayer
-                    ? [...new Map([...get('BaseLayer'), ...state.closet.filter(i => i.clean && i.cat === 'Tops' && (occasion === 'Any' || !i.occasion || i.occasion === 'Any' || i.occasion === occasion))].map(item => [item.id, item])).values()]
-                    : get(layer.key);
-            }
+            const wantsJacket = season === 'Winter' && document.getElementById('include-outerwear').checked;
+            const jackets = wantsJacket ? get('Outerwear') : [];
             const choose = items => items[Math.floor(Math.random() * items.length)];
             const createCandidate = () => {
                 const outfit = { Tops: choose(t), Bottoms: choose(b), Shoes: choose(s) };
                 const notes = [];
-                for (const [key, items] of Object.entries(layerOptions)) {
-                    const alternatives = items.filter(item => item.id !== outfit.Tops.id);
-                    if (alternatives.length) outfit[key] = choose(alternatives);
-                    else if (key === 'BaseLayer' && items.some(item => item.id === outfit.Tops.id)) notes.push('القطعة العلوية المختارة مستخدمة كطبقة داخلية أيضًا.');
-                    else notes.push(`${key === 'BaseLayer' ? 'الطبقة الداخلية' : 'الجاكيت'} غير متاح لأنه غير نظيف أو غير موجود.`);
+                if (wantsJacket) {
+                    if (jackets.length) outfit.Outerwear = choose(jackets);
+                    else notes.push('التيشيرت متاح، لكن مفيش جاكيت نظيف مناسب؛ الطقم اتنسق من غير جاكيت.');
                 }
                 return { outfit, notes };
             };
@@ -391,7 +376,7 @@
                 <div onclick="openSwapModal('${k}')" class="fashion-card p-5 flex items-center gap-6 border-2 border-blue-50 dark:border-slate-800 clickable relative">
                     <img src="${window.currentOutfit[k].img}" class="w-24 h-24 object-cover rounded-[24px] shadow-sm">
                     <div class="text-right flex-1">
-                        <p class="text-[10px] font-black text-blue-500 uppercase tracking-widest">${k === 'Tops' && document.getElementById('outfit-season').value === 'Winter' && document.getElementById('include-base-layer').checked && !window.currentOutfit.BaseLayer ? 'قطعة علوية / طبقة داخلية' : ({ Tops: 'قطعة علوية', BaseLayer: 'طبقة داخلية', Outerwear: 'جاكيت / طبقة خارجية', Bottoms: 'قطعة سفلية', Shoes: 'حذاء' })[k] || k}</p>
+                        <p class="text-[10px] font-black text-blue-500 uppercase tracking-widest">${k === 'Tops' && document.getElementById('outfit-season').value === 'Winter' && window.currentOutfit.Outerwear ? 'تيشيرت تحت الجاكيت' : ({ Tops: 'تيشيرت / قطعة علوية', BaseLayer: 'تيشيرت / قطعة علوية', Outerwear: 'جاكيت فوق التيشيرت', Bottoms: 'قطعة سفلية', Shoes: 'حذاء' })[k] || k}</p>
                         <p class="text-xl font-black italic">اضغط للتبديل</p>
                     </div>
                     <span class="opacity-20 text-2xl">🔄</span>
@@ -410,7 +395,9 @@
             const season = document.getElementById('outfit-season').value;
             const occasion = document.getElementById('outfit-occasion').value;
             const matchesOccasion = i => occasion === 'Any' || !i.occasion || i.occasion === 'Any' || i.occasion === occasion;
-            const alternatives = state.closet.filter(i => i.clean && (i.cat === cat || (season === 'Winter' && document.getElementById('include-base-layer').checked && cat === 'Tops' && i.cat === 'BaseLayer') || (season === 'Winter' && cat === 'BaseLayer' && i.cat === 'Tops')) && (i.cat === 'Tops' && season === 'Winter' && cat === 'BaseLayer' || !i.season || i.season === 'All' || i.season === season) && matchesOccasion(i));
+            const otherSelectedIds = new Set(Object.entries(window.currentOutfit).filter(([key]) => key !== cat).map(([, item]) => item.id));
+            const isUpper = cat === 'Tops';
+            const alternatives = state.closet.filter(i => i.clean && (i.cat === cat || (isUpper && ['Tops', 'BaseLayer'].includes(i.cat))) && (isUpper || !i.season || i.season === 'All' || i.season === season) && matchesOccasion(i) && !otherSelectedIds.has(i.id));
             document.getElementById('swap-grid').innerHTML = alternatives.map(item => `
                 <div onclick="selectReplacement(${item.id})" class="fashion-card clickable border-4 ${window.currentOutfit[cat].id === item.id ? 'border-blue-500':'border-transparent'} relative">
                     <img src="${item.img}" class="w-full h-52 object-cover">
@@ -436,10 +423,10 @@
                     <img src="${i.img}" class="w-full h-56 object-cover">
                     <div class="p-4 bg-white dark:bg-slate-800">
                         <div class="flex justify-between items-center gap-2">
-                            <span class="text-[10px] font-black opacity-50">${({ Tops: 'قطعة علوية', BaseLayer: 'طبقة داخلية', Outerwear: 'جاكيت', Bottoms: 'قطعة سفلية', Shoes: 'حذاء' })[i.cat] || i.cat}</span>
+                            <span class="text-[10px] font-black opacity-50">${({ Tops: 'تيشيرت / قطعة علوية', BaseLayer: 'تيشيرت / قطعة علوية', Outerwear: 'جاكيت', Bottoms: 'قطعة سفلية', Shoes: 'حذاء' })[i.cat] || i.cat}</span>
                             <input type="checkbox" ${i.clean?'checked':''} onchange="toggleClean(${i.id})" aria-label="نظيفة" class="w-7 h-7 accent-blue-600 rounded-full">
                         </div>
-                        <p class="text-[10px] font-bold opacity-40 mt-2">${i.season === 'Winter' ? 'شتوي' : i.season === 'Summer' ? 'صيفي' : 'كل المواسم'} · ${colorName(i.color)} · ${occasionName(i.occasion)}</p>
+                        <p class="text-[10px] font-bold opacity-40 mt-2">${['Tops', 'BaseLayer'].includes(i.cat) ? 'صيفي وشتوي' : i.season === 'Winter' ? 'شتوي' : i.season === 'Summer' ? 'صيفي' : 'كل المواسم'} · ${colorName(i.color)} · ${occasionName(i.occasion)}</p>
                     </div>
                 </div>
             `).join('');            
@@ -520,7 +507,6 @@
             window.currentOutfit = Object.fromEntries(Object.entries(favorite.outfit).filter(([, item]) => item && item.img));
             document.getElementById('outfit-season').value = favorite.season || 'Summer';
             document.getElementById('winter-layers').classList.toggle('hidden', favorite.season !== 'Winter');
-            document.getElementById('include-base-layer').checked = Boolean(window.currentOutfit.BaseLayer);
             document.getElementById('include-outerwear').checked = Boolean(window.currentOutfit.Outerwear);
             document.getElementById('outfit-occasion').value = favorite.occasion || 'Any';
             window.currentOutfitNotes = favorite.notes || [];
@@ -536,7 +522,7 @@
             list.innerHTML = dirty.map(item => `
                 <div class="fashion-card p-4 flex items-center gap-4">
                     <img src="${item.img}" class="w-20 h-20 object-cover rounded-2xl">
-                    <div class="flex-1"><p class="font-black">${({ Tops: 'قطعة علوية', BaseLayer: 'طبقة داخلية', Outerwear: 'جاكيت', Bottoms: 'قطعة سفلية', Shoes: 'حذاء' })[item.cat] || 'قطعة ملابس'}</p><p class="text-xs opacity-40 mt-1">${colorName(item.color)} · ${item.season === 'Winter' ? 'شتوي' : item.season === 'Summer' ? 'صيفي' : 'كل المواسم'}</p></div>
+                    <div class="flex-1"><p class="font-black">${({ Tops: 'تيشيرت / قطعة علوية', BaseLayer: 'تيشيرت / قطعة علوية', Outerwear: 'جاكيت', Bottoms: 'قطعة سفلية', Shoes: 'حذاء' })[item.cat] || 'قطعة ملابس'}</p><p class="text-xs opacity-40 mt-1">${['Tops', 'BaseLayer'].includes(item.cat) ? 'صيفي وشتوي' : colorName(item.color) + ' · ' + (item.season === 'Winter' ? 'شتوي' : item.season === 'Summer' ? 'صيفي' : 'كل المواسم')}</p></div>
                     <button onclick="markClean(${item.id})" class="px-3 py-2 bg-blue-600 text-white rounded-xl text-xs font-black">اتغسلت ✓</button>
                 </div>
             `).join('');
@@ -583,7 +569,7 @@
             const item = state.closet.find(i => i.id === editingItemId);
             if (!item) return closeEditItem();
             item.cat = document.getElementById('edit-item-category').value;
-            item.season = document.getElementById('edit-item-season').value;
+            item.season = ['Tops', 'BaseLayer'].includes(item.cat) ? 'All' : document.getElementById('edit-item-season').value;
             item.color = document.getElementById('edit-item-color').value;
             item.occasion = document.getElementById('edit-item-occasion').value;
             await save();
