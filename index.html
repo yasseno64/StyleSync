@@ -86,12 +86,32 @@
     <main class="max-w-md mx-auto px-6">
         
         <section id="planner" class="section-fade">
+            <div class="mb-5">
+                <label for="outfit-season" class="block text-xs font-black opacity-50 mb-2">موسم الطقم</label>
+                <select id="outfit-season" class="w-full p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 font-bold">
+                    <option value="Summer">صيفي</option>
+                    <option value="Winter">شتوي</option>
+                </select>
+                <label for="outfit-occasion" class="block text-xs font-black opacity-50 mt-4 mb-2">المناسبة</label>
+                <select id="outfit-occasion" class="w-full p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 font-bold">
+                    <option value="Any">أي مناسبة</option><option value="Daily">يومي</option><option value="Work">شغل</option><option value="Formal">رسمي</option><option value="Sport">رياضة</option>
+                </select>
+                <div id="winter-layers" class="hidden mt-4 grid grid-cols-2 gap-3">
+                    <label class="flex items-center gap-2 p-3 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm font-bold">
+                        <input id="include-base-layer" type="checkbox" class="w-5 h-5 accent-blue-600"> طبقة داخلية
+                    </label>
+                    <label class="flex items-center gap-2 p-3 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm font-bold">
+                        <input id="include-outerwear" type="checkbox" class="w-5 h-5 accent-blue-600"> جاكيت
+                    </label>
+                </div>
+            </div>
             <div id="outfit-display" class="space-y-4 mb-8">
                 <div class="py-28 border-2 border-dashed border-gray-200 dark:border-slate-800 rounded-[50px] text-center text-gray-300 dark:text-slate-600 font-bold italic">
                     ابدأ يومك بتنسيق مثالي ✨
                 </div>
             </div>
             <button onclick="generateOutfit()" class="w-full bg-black dark:bg-blue-600 text-white py-6 rounded-[32px] font-black text-xl shadow-2xl">تنسيق طقم ذكي</button>
+            <button id="favorite-current-btn" class="hidden w-full mt-3 border-2 border-blue-200 dark:border-slate-700 py-4 rounded-[28px] font-black" onclick="saveFavorite()">حفظ في الأطقم المفضلة ⭐</button>
             <button id="confirm-btn" class="hidden w-full mt-4 border-2 border-gray-300 dark:border-slate-700 py-5 rounded-[32px] font-black text-lg" onclick="confirmOutfit()">اعتمدت هذا اللبس ✅</button>
         </section>
 
@@ -108,12 +128,23 @@
             <h2 class="text-3xl font-black mb-8 italic">السجل</h2>
             <div id="history-list" class="space-y-6"></div>
         </section>
+        <section id="favorites" class="hidden section-fade">
+            <h2 class="text-3xl font-black mb-8 italic">الأطقم المفضلة ⭐</h2>
+            <div id="favorites-list" class="space-y-5"></div>
+        </section>
+        <section id="laundry" class="hidden section-fade">
+            <h2 class="text-3xl font-black mb-2 italic">قائمة الغسيل 🧺</h2>
+            <p id="laundry-count" class="text-xs font-bold opacity-40 mb-8"></p>
+            <div id="laundry-list" class="space-y-5"></div>
+        </section>
     </main>
 
     <nav class="fixed bottom-0 w-full glass-nav p-6 flex justify-around items-center z-[90]">
         <button onclick="showSection('planner')" class="flex flex-col items-center gap-1 font-black text-[10px]">🏠<span>الرئيسية</span></button>
         <button onclick="showSection('closet')" class="flex flex-col items-center gap-1 font-black text-[10px]">👕<span>الدولاب</span></button>
         <button onclick="showSection('history')" class="flex flex-col items-center gap-1 font-black text-[10px]">⏳<span>السجل</span></button>
+        <button onclick="showSection('favorites')" class="flex flex-col items-center gap-1 font-black text-[10px]">⭐<span>المفضلة</span></button>
+        <button onclick="showSection('laundry')" class="flex flex-col items-center gap-1 font-black text-[10px]">🧺<span>الغسيل</span></button>
     </nav>
 
     <div id="uploadModal" class="fixed inset-0 bg-black/70 backdrop-blur-xl hidden z-[200] flex items-end sm:items-center justify-center p-6">
@@ -122,8 +153,24 @@
                 <h3 class="text-2xl font-black mb-8 italic">إضافة ملابس</h3>
                 <div class="grid gap-4">
                     <button onclick="triggerFile('Tops')" class="w-full py-5 bg-gray-50 dark:bg-slate-800 rounded-3xl font-extrabold text-lg">👕 قطعة علوية</button>
+                    <button onclick="triggerFile('BaseLayer')" class="w-full py-5 bg-gray-50 dark:bg-slate-800 rounded-3xl font-extrabold text-lg">👕 طبقة داخلية</button>
+                    <button onclick="triggerFile('Outerwear')" class="w-full py-5 bg-gray-50 dark:bg-slate-800 rounded-3xl font-extrabold text-lg">🧥 جاكيت / طبقة خارجية</button>
                     <button onclick="triggerFile('Bottoms')" class="w-full py-5 bg-gray-50 dark:bg-slate-800 rounded-3xl font-extrabold text-lg">👖 قطعة سفلية</button>
                     <button onclick="triggerFile('Shoes')" class="w-full py-5 bg-gray-50 dark:bg-slate-800 rounded-3xl font-extrabold text-lg">👟 حذاء</button>
+                    <label class="text-right text-xs font-black opacity-50 mt-2" for="item-season">الموسم</label>
+                    <select id="item-season" class="w-full p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 font-bold">
+                        <option value="All">كل المواسم</option>
+                        <option value="Summer">صيفي</option>
+                        <option value="Winter">شتوي</option>
+                    </select>
+                    <label class="text-right text-xs font-black opacity-50 mt-2" for="item-color">اللون</label>
+                    <select id="item-color" class="w-full p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 font-bold">
+                        <option value="Unknown">غير محدد</option><option value="Black">أسود</option><option value="White">أبيض</option><option value="Gray">رمادي</option><option value="Blue">أزرق</option><option value="Red">أحمر</option><option value="Green">أخضر</option><option value="Brown">بني</option><option value="Beige">بيج</option><option value="Multi">متعدد الألوان</option>
+                    </select>
+                    <label class="text-right text-xs font-black opacity-50 mt-2" for="item-occasion">المناسبة</label>
+                    <select id="item-occasion" class="w-full p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 font-bold">
+                        <option value="Any">كل المناسبات</option><option value="Daily">يومي</option><option value="Work">شغل</option><option value="Formal">رسمي</option><option value="Sport">رياضة</option>
+                    </select>
                     <button onclick="closeModal()" class="mt-6 text-red-500 font-black text-sm uppercase tracking-widest">إلغاء</button>
                 </div>
             </div>
@@ -132,6 +179,38 @@
                 <p id="loading-text" class="font-black text-blue-500">جاري المعالجة...</p>
             </div>
             <input type="file" id="fileInput" class="hidden" accept="image/*" multiple>
+        </div>
+    </div>
+
+    <div id="editItemModal" class="fixed inset-0 bg-black/70 backdrop-blur-xl hidden z-[250] flex items-center justify-center p-6">
+        <div class="bg-white dark:bg-slate-900 rounded-[40px] p-8 w-full max-w-sm max-h-[90vh] overflow-y-auto shadow-2xl">
+            <h3 class="text-2xl font-black mb-6 italic">تعديل القطعة</h3>
+            <label for="edit-item-category" class="block text-xs font-black opacity-50 mb-2">نوع القطعة</label>
+            <select id="edit-item-category" class="w-full p-4 mb-5 rounded-2xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 font-bold">
+                <option value="Tops">قطعة علوية</option>
+                <option value="BaseLayer">طبقة داخلية</option>
+                <option value="Outerwear">جاكيت / طبقة خارجية</option>
+                <option value="Bottoms">قطعة سفلية</option>
+                <option value="Shoes">حذاء</option>
+            </select>
+            <label for="edit-item-season" class="block text-xs font-black opacity-50 mb-2">الموسم</label>
+            <select id="edit-item-season" class="w-full p-4 rounded-2xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 font-bold">
+                <option value="All">كل المواسم</option>
+                <option value="Summer">صيفي</option>
+                <option value="Winter">شتوي</option>
+            </select>
+            <label for="edit-item-color" class="block text-xs font-black opacity-50 mt-4 mb-2">اللون</label>
+            <select id="edit-item-color" class="w-full p-4 rounded-2xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 font-bold">
+                <option value="Unknown">غير محدد</option><option value="Black">أسود</option><option value="White">أبيض</option><option value="Gray">رمادي</option><option value="Blue">أزرق</option><option value="Red">أحمر</option><option value="Green">أخضر</option><option value="Brown">بني</option><option value="Beige">بيج</option><option value="Multi">متعدد الألوان</option>
+            </select>
+            <label for="edit-item-occasion" class="block text-xs font-black opacity-50 mt-4 mb-2">المناسبة</label>
+            <select id="edit-item-occasion" class="w-full p-4 rounded-2xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 font-bold">
+                <option value="Any">كل المناسبات</option><option value="Daily">يومي</option><option value="Work">شغل</option><option value="Formal">رسمي</option><option value="Sport">رياضة</option>
+            </select>
+            <div class="grid grid-cols-2 gap-3 mt-7">
+                <button onclick="saveItemEdit()" class="py-4 bg-black dark:bg-blue-600 text-white rounded-2xl font-black">حفظ</button>
+                <button onclick="closeEditItem()" class="py-4 bg-gray-100 dark:bg-slate-800 rounded-2xl font-black">إلغاء</button>
+            </div>
         </div>
     </div>
 
@@ -145,8 +224,12 @@
 
     <script>
         const DB_KEY = 'STYLE_SYNC_MASTER_DATA';
-        let state = { closet: [], history: [], dark: false };
+        let state = { closet: [], history: [], favorites: [], dark: false };
         let activeCat = '';
+        let activeSeason = 'All';
+        let activeColor = 'Unknown';
+        let activeOccasion = 'Any';
+        let editingItemId = null;
         window.currentOutfit = { Tops: null, Bottoms: null, Shoes: null };
 
         // --- نظام قواعد البيانات IndexedDB لحفظ دائم ومساحة غير محدودة ---
@@ -172,6 +255,14 @@
                 const req = tx.objectStore('appData').get(DB_KEY);
                 req.onsuccess = () => {
                     if (req.result) state = req.result;
+                    if (!Array.isArray(state.closet)) state.closet = [];
+                    if (!Array.isArray(state.history)) state.history = [];
+                    if (!Array.isArray(state.favorites)) state.favorites = [];
+                    state.closet.forEach(item => {
+                        if (!item.season) item.season = 'All';
+                        if (!item.color) item.color = 'Unknown';
+                        if (!item.occasion) item.occasion = 'Any';
+                    });
                     applyTheme();
                     showSection('planner');
                 };
@@ -179,7 +270,13 @@
         }
 
         // --- نظام الرفع المتعدد المستقر ---
-        function triggerFile(cat) { activeCat = cat; document.getElementById('fileInput').click(); }
+        function triggerFile(cat) {
+            activeCat = cat;
+            activeSeason = document.getElementById('item-season').value;
+            activeColor = document.getElementById('item-color').value;
+            activeOccasion = document.getElementById('item-occasion').value;
+            document.getElementById('fileInput').click();
+        }
 
         document.getElementById('fileInput').addEventListener('change', async function(e) {
             const files = Array.from(e.target.files);
@@ -218,6 +315,9 @@
                             id: Date.now() + Math.random(), 
                             img: canvas.toDataURL('image/jpeg', 0.6), 
                             cat: activeCat, 
+                            season: activeSeason,
+                            color: activeColor,
+                            occasion: activeOccasion,
                             clean: true 
                         });
                         resolve();
@@ -230,16 +330,44 @@
 
         // --- التنسيق والتبديل ---
         function generateOutfit() {
-            const get = (c) => state.closet.filter(i => i.clean && i.cat === c);
+            const season = document.getElementById('outfit-season').value;
+            const occasion = document.getElementById('outfit-occasion').value;
+            const get = (c) => state.closet.filter(i => i.clean && i.cat === c && (!i.season || i.season === 'All' || i.season === season) && (occasion === 'Any' || !i.occasion || i.occasion === 'Any' || i.occasion === occasion));
             const t = get('Tops'), b = get('Bottoms'), s = get('Shoes');
-            if(!t.length || !b.length || !s.length) return alert("أضف ملابس أولاً (قمصان، بناطيل، أحذية) وتأكد أنها نظيفة!");
-            
-            window.currentOutfit = { 
-                Tops: t[Math.floor(Math.random()*t.length)], 
-                Bottoms: b[Math.floor(Math.random()*b.length)], 
-                Shoes: s[Math.floor(Math.random()*s.length)] 
+            if(!t.length || !b.length || !s.length) return alert("مفيش قطع نظيفة كفاية للموسم والمناسبة دول. أضف القطع المطلوبة أو غيّر الفلاتر.");
+            const optionalLayers = [
+                { key: 'BaseLayer', enabled: season === 'Winter' && document.getElementById('include-base-layer').checked, label: 'طبقة داخلية' },
+                { key: 'Outerwear', enabled: season === 'Winter' && document.getElementById('include-outerwear').checked, label: 'جاكيت / طبقة خارجية' }
+            ];
+            const layerOptions = {};
+            for (const layer of optionalLayers) {
+                if (!layer.enabled) continue;
+                layerOptions[layer.key] = get(layer.key);
+                if (!layerOptions[layer.key].length) return alert(`أضف قطعة نظيفة من فئة «${layer.label}» مناسبة للموسم والمناسبة، أو أزل علامة الاختيار عنها.`);
+            }
+            const choose = items => items[Math.floor(Math.random() * items.length)];
+            const createCandidate = () => {
+                const outfit = { Tops: choose(t), Bottoms: choose(b), Shoes: choose(s) };
+                Object.keys(layerOptions).forEach(key => outfit[key] = choose(layerOptions[key]));
+                return outfit;
             };
+            const recentKeys = new Set(state.history.slice(-10).map(h => h.itemIds ? outfitKey(h.itemIds) : null).filter(Boolean));
+            let outfit = createCandidate();
+            for (let tries = 0; tries < 50 && recentKeys.has(outfitKey(outfit)); tries++) outfit = createCandidate();
+            window.currentOutfit = outfit;
             renderOutfitDisplay();
+        }
+
+        function outfitKey(itemsOrIds) {
+            const entries = Object.entries(itemsOrIds).map(([category, item]) => `${category}:${typeof item === 'object' ? item.id : item}`);
+            return entries.sort().join('|');
+        }
+
+        function colorName(color) {
+            return ({ Black: 'أسود', White: 'أبيض', Gray: 'رمادي', Blue: 'أزرق', Red: 'أحمر', Green: 'أخضر', Brown: 'بني', Beige: 'بيج', Multi: 'متعدد الألوان' })[color] || 'لون غير محدد';
+        }
+        function occasionName(occasion) {
+            return ({ Daily: 'يومي', Work: 'شغل', Formal: 'رسمي', Sport: 'رياضة' })[occasion] || 'كل المناسبات';
         }
 
         function renderOutfitDisplay() {
@@ -247,18 +375,20 @@
                 <div onclick="openSwapModal('${k}')" class="fashion-card p-5 flex items-center gap-6 border-2 border-blue-50 dark:border-slate-800 clickable relative">
                     <img src="${window.currentOutfit[k].img}" class="w-24 h-24 object-cover rounded-[24px] shadow-sm">
                     <div class="text-right flex-1">
-                        <p class="text-[10px] font-black text-blue-500 uppercase tracking-widest">${k === 'Tops' ? 'قطعة علوية' : k === 'Bottoms' ? 'قطعة سفلية' : 'حذاء'}</p>
+                        <p class="text-[10px] font-black text-blue-500 uppercase tracking-widest">${({ Tops: 'قطعة علوية', BaseLayer: 'طبقة داخلية', Outerwear: 'جاكيت / طبقة خارجية', Bottoms: 'قطعة سفلية', Shoes: 'حذاء' })[k] || k}</p>
                         <p class="text-xl font-black italic">اضغط للتبديل</p>
                     </div>
                     <span class="opacity-20 text-2xl">🔄</span>
                 </div>
             `).join('');            
             document.getElementById('confirm-btn').classList.remove('hidden');
+            document.getElementById('favorite-current-btn').classList.remove('hidden');
         }
 
         function openSwapModal(cat) {
             window.tempSwapCat = cat;
-            const alternatives = state.closet.filter(i => i.clean && i.cat === cat);
+            const current = window.currentOutfit[cat];
+            const alternatives = state.closet.filter(i => i.clean && i.cat === cat && (!i.season || i.season === 'All' || i.season === (current.season || document.getElementById('outfit-season').value)) && (document.getElementById('outfit-occasion').value === 'Any' || !i.occasion || i.occasion === 'Any' || i.occasion === document.getElementById('outfit-occasion').value));
             document.getElementById('swap-grid').innerHTML = alternatives.map(item => `
                 <div onclick="selectReplacement(${item.id})" class="fashion-card clickable border-4 ${window.currentOutfit[cat].id === item.id ? 'border-blue-500':'border-transparent'} relative">
                     <img src="${item.img}" class="w-full h-52 object-cover">
@@ -280,10 +410,14 @@
             grid.innerHTML = state.closet.map(i => `
                 <div class="fashion-card shadow-sm relative">
                     <button onclick="deleteItem(${i.id})" class="delete-btn">✕</button>
+                    <button onclick="openEditItem(${i.id})" class="absolute top-3 right-3 z-30 w-8 h-8 rounded-full bg-blue-600/90 text-white text-sm font-black" aria-label="تعديل القطعة">✎</button>
                     <img src="${i.img}" class="w-full h-56 object-cover">
-                    <div class="p-4 flex justify-between items-center bg-white dark:bg-slate-800">
-                        <span class="text-[10px] font-black opacity-20 uppercase tracking-tighter">${i.cat}</span>
-                        <input type="checkbox" ${i.clean?'checked':''} onchange="toggleClean(${i.id})" class="w-7 h-7 accent-blue-600 rounded-full">
+                    <div class="p-4 bg-white dark:bg-slate-800">
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="text-[10px] font-black opacity-50">${({ Tops: 'قطعة علوية', BaseLayer: 'طبقة داخلية', Outerwear: 'جاكيت', Bottoms: 'قطعة سفلية', Shoes: 'حذاء' })[i.cat] || i.cat}</span>
+                            <input type="checkbox" ${i.clean?'checked':''} onchange="toggleClean(${i.id})" aria-label="نظيفة" class="w-7 h-7 accent-blue-600 rounded-full">
+                        </div>
+                        <p class="text-[10px] font-bold opacity-40 mt-2">${i.season === 'Winter' ? 'شتوي' : i.season === 'Summer' ? 'صيفي' : 'كل المواسم'} · ${colorName(i.color)} · ${occasionName(i.occasion)}</p>
                     </div>
                 </div>
             `).join('');            
@@ -295,7 +429,8 @@
             if(!state.history.length) return list.innerHTML = "<div class='py-20 text-center opacity-20 italic font-bold'>لا توجد سجلات بعد</div>";
             list.innerHTML = state.history.slice().reverse().map(h => `
                 <div class="fashion-card p-6 border border-gray-100 dark:border-slate-800">
-                    <p class="text-[11px] font-black opacity-30 mb-5 uppercase tracking-widest text-blue-500">${h.date}</p>
+                    <p class="text-[11px] font-black opacity-30 mb-2 uppercase tracking-widest text-blue-500">${h.date}</p>
+                    <p class="text-xs font-bold opacity-40 mb-5">${h.occasion ? occasionName(h.occasion) : 'طقم محفوظ'}</p>
                     <div class="flex gap-3 overflow-x-auto pb-2">
                         ${h.imgs.map(img => `<img src="${img}" class="w-20 h-20 object-cover rounded-[18px] shadow-sm border dark:border-slate-700">`).join('')}
                     </div>
@@ -304,18 +439,91 @@
         }
 
         async function confirmOutfit() {
-            Object.values(window.currentOutfit).forEach(o => {
-                const item = state.closet.find(i => i.id === o.id);
-                if(item) item.clean = false;
-            });
+            if (!window.currentOutfit || !window.currentOutfit.Tops || !window.currentOutfit.Bottoms || !window.currentOutfit.Shoes) return alert('نسّق طقمًا الأول.');
             state.history.push({
                 id: Date.now(),
                 date: new Date().toLocaleDateString('ar-EG', {weekday:'long', day:'numeric', month:'long'}),
-                imgs: [window.currentOutfit.Tops.img, window.currentOutfit.Bottoms.img, window.currentOutfit.Shoes.img]
+                imgs: Object.values(window.currentOutfit).map(item => item.img),
+                itemIds: Object.fromEntries(Object.entries(window.currentOutfit).map(([key, item]) => [key, item.id])),
+                season: document.getElementById('outfit-season').value,
+                occasion: document.getElementById('outfit-occasion').value
             });
             await save(); 
-            alert("تم حفظ الطقم في السجل وتحديث حالة الملابس!");
+            alert("اتحفظ الطقم في السجل. حالة نظافة القطع ما اتغيرتش.");
             showSection('history');
+        }
+
+        async function saveFavorite() {
+            if (!window.currentOutfit || !window.currentOutfit.Tops) return alert('نسّق طقمًا الأول.');
+            const name = prompt('سمّي الطقم (مثلاً: الشغل أو مشوار):');
+            if (!name || !name.trim()) return;
+            state.favorites.push({
+                id: Date.now(),
+                name: name.trim(),
+                outfit: Object.fromEntries(Object.entries(window.currentOutfit).map(([key, item]) => [key, { ...item }])),
+                season: document.getElementById('outfit-season').value,
+                occasion: document.getElementById('outfit-occasion').value
+            });
+            await save();
+            renderFavorites();
+            alert('اتحفظ الطقم في المفضلة.');
+        }
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+        }
+        function renderFavorites() {
+            const list = document.getElementById('favorites-list');
+            if (!state.favorites.length) return list.innerHTML = "<div class='py-20 text-center opacity-30 italic font-bold'>لسه مفيش أطقم مفضلة</div>";
+            list.innerHTML = state.favorites.slice().reverse().map(f => `
+                <div class="fashion-card p-5">
+                    <div class="flex justify-between items-center mb-4">
+                        <div><h3 class="font-black text-lg">${escapeHTML(f.name)}</h3><p class="text-xs opacity-40 mt-1">${occasionName(f.occasion)}</p></div>
+                        <button onclick="deleteFavorite(${f.id})" class="text-red-500 font-black px-3 py-2">حذف</button>
+                    </div>
+                    <div class="flex gap-3 overflow-x-auto pb-3">${Object.values(f.outfit || {}).map(item => `<img src="${item.img}" class="w-16 h-16 object-cover rounded-2xl">`).join('')}</div>
+                    <button onclick="loadFavorite(${f.id})" class="w-full mt-2 py-3 bg-black dark:bg-blue-600 text-white rounded-2xl font-black">استخدم الطقم</button>
+                </div>
+            `).join('');
+        }
+        async function deleteFavorite(id) {
+            if (!confirm('تحذف الطقم من المفضلة؟')) return;
+            state.favorites = state.favorites.filter(f => f.id !== id);
+            await save();
+            renderFavorites();
+        }
+        function loadFavorite(id) {
+            const favorite = state.favorites.find(f => f.id === id);
+            if (!favorite || !favorite.outfit) return;
+            window.currentOutfit = Object.fromEntries(Object.entries(favorite.outfit).filter(([, item]) => item && item.img));
+            document.getElementById('outfit-season').value = favorite.season || 'Summer';
+            document.getElementById('winter-layers').classList.toggle('hidden', favorite.season !== 'Winter');
+            document.getElementById('include-base-layer').checked = Boolean(window.currentOutfit.BaseLayer);
+            document.getElementById('include-outerwear').checked = Boolean(window.currentOutfit.Outerwear);
+            document.getElementById('outfit-occasion').value = favorite.occasion || 'Any';
+            renderOutfitDisplay();
+            showSection('planner');
+        }
+
+        function renderLaundry() {
+            const dirty = state.closet.filter(item => !item.clean);
+            document.getElementById('laundry-count').innerText = `${dirty.length} قطع محتاجة غسيل`;
+            const list = document.getElementById('laundry-list');
+            if (!dirty.length) return list.innerHTML = "<div class='py-20 text-center opacity-30 italic font-bold'>مفيش قطع في قائمة الغسيل 🧺</div>";
+            list.innerHTML = dirty.map(item => `
+                <div class="fashion-card p-4 flex items-center gap-4">
+                    <img src="${item.img}" class="w-20 h-20 object-cover rounded-2xl">
+                    <div class="flex-1"><p class="font-black">${({ Tops: 'قطعة علوية', BaseLayer: 'طبقة داخلية', Outerwear: 'جاكيت', Bottoms: 'قطعة سفلية', Shoes: 'حذاء' })[item.cat] || 'قطعة ملابس'}</p><p class="text-xs opacity-40 mt-1">${colorName(item.color)} · ${item.season === 'Winter' ? 'شتوي' : item.season === 'Summer' ? 'صيفي' : 'كل المواسم'}</p></div>
+                    <button onclick="markClean(${item.id})" class="px-3 py-2 bg-blue-600 text-white rounded-xl text-xs font-black">اتغسلت ✓</button>
+                </div>
+            `).join('');
+        }
+        async function markClean(id) {
+            const item = state.closet.find(i => i.id === id);
+            if (!item) return;
+            item.clean = true;
+            await save();
+            renderLaundry();
+            if (!document.getElementById('closet').classList.contains('hidden')) renderCloset();
         }
 
         // --- الأساسيات ---
@@ -329,9 +537,39 @@
             document.getElementById(id).classList.remove('hidden');
             if(id === 'closet') renderCloset();
             if(id === 'history') renderHistory();
+            if(id === 'favorites') renderFavorites();
+            if(id === 'laundry') renderLaundry();
             window.scrollTo({top: 0, behavior: 'smooth'});
         }
+        document.getElementById('outfit-season').addEventListener('change', function() {
+            document.getElementById('winter-layers').classList.toggle('hidden', this.value !== 'Winter');
+        });
         async function toggleClean(id) { const i = state.closet.find(c => c.id === id); if(i) { i.clean = !i.clean; await save(); } }
+        function openEditItem(id) {
+            const item = state.closet.find(i => i.id === id);
+            if (!item) return;
+            editingItemId = id;
+            document.getElementById('edit-item-category').value = item.cat;
+            document.getElementById('edit-item-season').value = item.season || 'All';
+            document.getElementById('edit-item-color').value = item.color || 'Unknown';
+            document.getElementById('edit-item-occasion').value = item.occasion || 'Any';
+            document.getElementById('editItemModal').classList.remove('hidden');
+        }
+        async function saveItemEdit() {
+            const item = state.closet.find(i => i.id === editingItemId);
+            if (!item) return closeEditItem();
+            item.cat = document.getElementById('edit-item-category').value;
+            item.season = document.getElementById('edit-item-season').value;
+            item.color = document.getElementById('edit-item-color').value;
+            item.occasion = document.getElementById('edit-item-occasion').value;
+            await save();
+            closeEditItem();
+            renderCloset();
+        }
+        function closeEditItem() {
+            document.getElementById('editItemModal').classList.add('hidden');
+            editingItemId = null;
+        }
         async function deleteItem(id) { if(confirm("هل تريد حذف هذه القطعة نهائياً؟")) { state.closet = state.closet.filter(i => i.id !== id); await save(); renderCloset(); } }
         async function resetSystem() { 
             if(confirm("سيتم مسح كل الملابس والسجلات! هل أنت متأكد؟")) { 
